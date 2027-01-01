@@ -14,6 +14,8 @@ admin/
   config.yml      # CMS config: backend and collections
 content/
   announcements/  # Announcements, one .md per entry
+  about/          # introduction.md and charter.md, one fixed file each
+  boards/         # Boards of directors and supervisors, one .md per term
 ```
 
 ## Content format
@@ -76,6 +78,26 @@ vi-VN:
 The root-level `title`/`body` (no locale key) are zh-TW's; `en-US`/`vi-VN` keys only appear once that locale has been enabled for that entry.
 
 Announcements created before this change have no `lang` field at all — that's also a valid zh-TW-only entry under this structure, so none of them need a bulk rewrite or migration.
+
+## About the association
+
+The website's About pages (`/about`, `/about/boards`, `/about/charter`) come from **關於校友會** and **歷屆理監事** in the CMS. Both use the same multilingual structure as announcements. Only Chinese is required: any field left blank in English or Vietnamese shows the Chinese text on the website.
+
+| Item | File | Fields |
+|---|---|---|
+| 簡介 | `content/about/introduction.md` | `title`, body |
+| 組織章程 | `content/about/charter.md` | `title`, `passedAt` (`YYYY-MM-DD`), body |
+| 歷屆理監事 | `content/boards/<term>.md` | `term`, `extraName`, `isCurrent`, `startedAt` (`YYYY-MM`), `note`, `members` (`title`, `name`, `job`) |
+
+`extraName`, `startedAt`, `note` and `job` are optional. `term`, `isCurrent`, `startedAt` and `passedAt` are shared by all languages.
+
+**Adding a new board:** create an entry under **歷屆理監事**, fill in the term number and members, and turn on **本屆**. Then open the previous board and turn **本屆** off. If no board, or more than one, is marked, the website shows the one with the highest term number as current.
+
+**Member order:** drag a member, or focus the handle and use the arrow keys. The website uses this order. Add, move and remove members on the Chinese tab; the other languages follow, so each translation stays with the right person.
+
+**Charter format:** use heading 2 for each chapter (章), bold at the start of a paragraph for each article number (條), and a bulleted list for the items.
+
+**Never enter** birth dates, home addresses, phone numbers, personal email addresses or ID numbers, and never upload the original source files. This repository is public, and deleted content stays in its Git history.
 
 ## Editing a multilingual announcement
 

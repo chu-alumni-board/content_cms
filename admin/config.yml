@@ -51,3 +51,76 @@ collections:
           required: true,
         }
       - { name: body, label: 內容, widget: markdown, required: true, i18n: true }
+
+  - name: about
+    label: 關於校友會
+    i18n: true
+    files:
+      - name: introduction
+        label: 簡介
+        file: /content/about/introduction.md
+        i18n: true
+        fields:
+          - { name: title, label: 標題, widget: string, required: [zh-TW], i18n: true }
+          - { name: body, label: 內容, widget: markdown, required: [zh-TW], i18n: true }
+      - name: charter
+        label: 組織章程
+        file: /content/about/charter.md
+        i18n: true
+        fields:
+          - { name: title, label: 標題, widget: string, required: [zh-TW], i18n: true }
+          - { name: passedAt, label: 通過日期, widget: datetime, type: date, required: true }
+          - {
+              name: body,
+              label: 內容,
+              widget: markdown,
+              required: [zh-TW],
+              i18n: true,
+              hint: 「章」使用標題 2，「第幾條」使用粗體並放在段落開頭，各款使用項目清單。,
+            }
+
+  - name: boards
+    label: 歷屆理監事
+    label_singular: 理監事
+    folder: /content/boards
+    create: true
+    i18n: true
+    identifier_field: term
+    slug: "{{term}}"
+    summary: "第 {{term}} 屆"
+    sortable_fields: { fields: [term], default: { field: term, direction: descending } }
+    fields:
+      - { name: term, label: 屆次, widget: number, value_type: int, min: 1, required: true, hint: 只填數字，例如 10。 }
+      - { name: extraName, label: 其他名稱, widget: string, required: false, i18n: true, hint: 顯示在屆次後面的括號內，例如「內政部第三屆」。 }
+      - {
+          name: isCurrent,
+          label: 本屆,
+          widget: boolean,
+          default: false,
+          required: false,
+          hint: 只能有一屆是本屆。換屆時，請把上一屆的這個選項關掉。,
+        }
+      - {
+          name: startedAt,
+          label: 任期開始年月,
+          widget: string,
+          required: false,
+          pattern: ['^\d{4}-(0[1-9]|1[0-2])$', 請填西元年和兩位數月份，例如 2026-03],
+          hint: 西元年和兩位數月份，例如 2026-03。不確定可以留空。,
+        }
+      - { name: note, label: 備註, widget: string, required: false, i18n: true }
+      - name: members
+        label: 成員
+        label_singular: 成員
+        widget: list
+        required: true
+        # `duplicate` keeps every locale's list in the same order when a member is added, moved
+        # or removed. Each subfield is still translated on its own.
+        i18n: duplicate
+        collapsed: true
+        summary: "{{fields.title}} {{fields.name}}"
+        hint: 拖曳可以調整順序，網站會照這裡的順序顯示。請勿填寫生日、住址、電話、個人信箱或身分證字號。
+        fields:
+          - { name: title, label: 職稱, widget: string, required: [zh-TW], i18n: true }
+          - { name: name, label: 姓名, widget: string, required: [zh-TW], i18n: true }
+          - { name: job, label: 時任, widget: string, required: false, i18n: true, hint: 擔任理監事當時的工作，沒有可以留空。 }
