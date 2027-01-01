@@ -14,6 +14,8 @@ admin/
   config.yml      # CMS config: backend and collections
 content/
   announcements/  # Announcements, one .md per entry
+  publications/   # Publications, one .md per entry
+  uploads/        # Images and PDF files
 ```
 
 ## Content format
@@ -86,6 +88,30 @@ Announcements created before this change have no `lang` field at all — that's 
 5. A locale that's never enabled writes no fields for it — there's no auto-translation, and an entry doesn't need every locale filled in.
 
 Opening and saving an old Chinese-only announcement without touching English/Vietnamese leaves its existing body, `publishedAt`, and image paths untouched. Images stay under `/content/uploads/...`; a filename with non-ASCII characters or spaces (e.g. `校友會 測試圖片.png`) is URL-encoded in the generated Markdown reference so it still loads correctly.
+
+## Publications
+
+Each entry under **刊物** is one file in `content/publications/`:
+
+```markdown
+---
+lang:
+  - zh-TW
+title: 刊物名稱
+publicationDate: 2026-03-01
+description: ''
+file: /content/uploads/2026-annual-report.pdf
+link: ''
+---
+```
+
+`title` and `description` are per-locale, the same way as in announcements. The website shows only the year and month of `publicationDate`.
+
+- **Fill in either the PDF or the link, never both.** The CMS cannot check two fields against each other, so it saves such an entry, but the website build then stops and nothing on the website is updated until the entry is fixed.
+- The PDF can be up to 40 MB. The link must start with `https://`.
+- Use only English letters and numbers in the file name, such as `2026-annual-report.pdf`.
+- **Compress the PDF first and upload only the final version.** Every uploaded file stays in the public Git history, even after it is replaced or deleted.
+- Upload the PDF from the publication entry. The size and type are not checked for files added in the asset library (媒體).
 
 ## Content delivery to frontend
 

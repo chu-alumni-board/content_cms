@@ -12,7 +12,7 @@ backend:
     update: 'content: update "{{slug}}"'
     delete: 'content: remove "{{slug}}"'
 
-# Required by Sveltia CMS at startup, even though this schema has no image/attachment field.
+# Images and PDF files. frontend_web reads uploads from this path.
 media_folder: /content/uploads
 
 slug:
@@ -51,3 +51,43 @@ collections:
           required: true,
         }
       - { name: body, label: 內容, widget: markdown, required: true, i18n: true }
+
+  - name: publications
+    label: 刊物
+    label_singular: 刊物
+    description: 每一筆刊物只能選一種：上傳 PDF，或填外部連結。兩個都填或都沒填，網站就無法更新。
+    folder: /content/publications
+    create: true
+    i18n: true
+    slug: "{{publicationDate | date('YYYYMMDD')}}-{{slug}}"
+    sortable_fields: [publicationDate, title]
+    fields:
+      - { name: title, label: 標題, widget: string, required: true, i18n: true }
+      - {
+          name: publicationDate,
+          label: 出版日期,
+          widget: datetime,
+          type: date,
+          required: true,
+          hint: 網站只顯示年和月。不確定是哪一天時，請選當月 1 日。,
+        }
+      - { name: description, label: 說明, widget: text, required: false, i18n: true }
+      - name: file
+        label: PDF 檔案
+        widget: file
+        required: false
+        hint: PDF 檔案和外部連結一定要填一個，而且只能填一個。只能上傳 PDF，最大 40 MB。檔名請用英文字母和數字，例如 2026-annual-report.pdf。請先壓縮，並且只上傳定稿，因為舊檔案會一直留在公開的 Git 紀錄裡。
+        accept: .pdf
+        # `accept` does not stop the file picker's "All files" option, so check the name too.
+        pattern: ['\.[Pp][Dd][Ff]$', 只能使用 PDF 檔案]
+        choose_url: false
+        media_libraries:
+          default:
+            config:
+              max_file_size: 40000000
+      - name: link
+        label: 外部連結
+        widget: string
+        required: false
+        hint: 沒有上傳 PDF 時才填，必須以 https:// 開頭。
+        pattern: ['^https://[^\s/]+\S*$', 請輸入以 https:// 開頭的網址]
