@@ -12,7 +12,13 @@
       https://github.com/sveltia/sveltia-cms/releases
       Sveltia CMS is currently beta; pinning keeps deploys reproducible, at the
       cost of needing someone to update it periodically. See README "Maintenance".
+      `integrity` belongs to this exact version: the browser refuses to run a file
+      that doesn't match, so always change the version and `integrity` together.
     -->
-    <script src="https://unpkg.com/@sveltia/cms@0.208.0/dist/sveltia-cms.js"></script>
+    <script
+      src="https://unpkg.com/@sveltia/cms@0.208.0/dist/sveltia-cms.js"
+      integrity="sha384-WLugTL562I0Z9hvXFfm/p04ASkNsWloEucFeg0OCyPiZbMwtKepLgw2yrPyj8/uE"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>

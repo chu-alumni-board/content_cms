@@ -120,6 +120,19 @@ There are two separate workflows on two separate branches:
 
 `admin/index.html` **pins the Sveltia CMS version**. Sveltia CMS is currently beta; pinning keeps deploys reproducible. Before bumping the pinned version, check the [Sveltia CMS releases](https://github.com/sveltia/sveltia-cms/releases).
 
+The script tag also has an `integrity` value (SHA-384). The browser runs the file only if it matches, so a changed file on the CDN is blocked. The value belongs to one exact version: **if only the version is changed, the CMS stops loading**. To update:
+
+1. Calculate the value for the new version from the npm package (on Windows, use Git Bash). Taking it from npm instead of the CDN means the two are checked against each other:
+
+   ```sh
+   VERSION=0.208.0  # the new version
+   npm pack "@sveltia/cms@$VERSION"
+   tar -xOf "sveltia-cms-$VERSION.tgz" package/dist/sveltia-cms.js | openssl dgst -sha384 -binary | openssl base64 -A
+   ```
+
+2. In `admin/index.html`, change the version in `src` and set `integrity` to `sha384-` followed by that output, in the same commit. Keep `crossorigin="anonymous"`; the check doesn't work without it.
+3. Serve the repo locally (`python -m http.server 8080`), open `http://localhost:8080/admin/`, and confirm the sign-in screen appears with no integrity error in the browser console.
+
 ## Verification (2026-11-03)
 
 The multilingual behavior above was checked against commit `1338c72` using the real, pinned Sveltia CMS 0.208.0 UI, pointed at an isolated local `test-repo` backend (browser-local storage only — not a live authenticated GitHub write, and not this repo or GitHub Pages). Two pre-existing announcements and images from this repo were seeded into that test backend first; the schema under test was unchanged.
